@@ -1,0 +1,1183 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Home Sub-Meter Electricity Billing</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Meter Bill">
+  <meta name="theme-color" content="#1e40af">
+  <link id="fav-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e40af'/%3E%3Cpath d='M35 10L16 36h14l-3 18 21-26H34z' fill='%23facc15'/%3E%3C/svg%3E">
+  <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e40af'/%3E%3Cpath d='M35 10L16 36h14l-3 18 21-26H34z' fill='%23facc15'/%3E%3C/svg%3E">
+  <link id="pwa-manifest" rel="manifest">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #1e40af;
+      --blue-lt: #eff6ff;
+      --green: #059669;
+      --green-lt: #ecfdf5;
+      --amber: #d97706;
+      --amber-lt: #fffbeb;
+      --red: #dc2626;
+      --red-lt: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+    .hdr-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .logo-box {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hdr-title { font-size: 1.18rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .hdr-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      cursor: pointer; user-select: none;
+    }
+    .pill-live { background: var(--green-lt); border-color: #a7f3d0; color: #065f46; }
+    .pill-warn { background: var(--amber-lt); border-color: #fde68a; color: #92400e; }
+    .pill-blue { background: var(--blue-lt); border-color: #bfdbfe; color: var(--blue); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .pill-live .dot { background: #10b981; }
+    .pill-warn .dot { background: #f59e0b; }
+    select.yr-sel {
+      border: none; background: transparent; font-weight: 800;
+      color: var(--blue); font-size: 0.82rem; cursor: pointer; outline: none;
+    }
+    .sec-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 2px 10px; gap: 8px;
+    }
+    .sec-title { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; color: #334155; text-transform: uppercase; }
+    .sec-hint { font-size: 0.74rem; color: var(--muted); }
+    .grid-rentals {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px;
+    }
+    @media (min-width: 640px) {
+      .grid-rentals { grid-template-columns: repeat(2, 1fr); }
+    }
+    .r-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 15px; cursor: pointer; transition: border-color 0.15s, transform 0.1s;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .r-card:hover { border-color: #93c5fd; }
+    .r-card:active { transform: scale(0.99); }
+    .r-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .r-name-wrap { display: flex; align-items: center; gap: 8px; }
+    .r-num {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--blue-lt);
+      color: var(--blue); font-weight: 800; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .r-name { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #475569;
+    }
+    .icon-btn:hover { background: #e2e8f0; color: var(--text); }
+    .r-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #f8fafc; border-radius: 10px; padding: 9px; border: 1px solid var(--border);
+    }
+    .st-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .st-val { font-size: 0.88rem; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .st-amt { color: var(--green); }
+    .r-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; font-size: 0.76rem; color: var(--muted);
+    }
+    .badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      text-transform: uppercase;
+    }
+    .b-paid { background: var(--green-lt); color: var(--green); }
+    .b-unpaid { background: var(--red-lt); color: var(--red); }
+    .b-none { background: #f1f5f9; color: var(--muted); }
+    .rep-hdr {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .rep-title { font-size: 1.1rem; font-weight: 800; }
+    .rep-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-red { background: var(--red-lt); color: var(--red); border-color: #fecaca; }
+    .btn-ghost { background: #ffffff; color: var(--text); border-color: var(--border); }
+    .tbl-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.82rem; }
+    thead th {
+      background: #0f172a; color: #ffffff; text-align: left;
+      padding: 10px 11px; font-size: 0.72rem; letter-spacing: 0.04em;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 11px; border-bottom: 1px solid var(--border);
+      white-space: nowrap; vertical-align: middle;
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td {
+      background: #f1f5f9; font-weight: 800; padding: 10px 11px;
+      border-top: 2px solid #cbd5e1; white-space: nowrap;
+    }
+    .thumb-mini {
+      width: 32px; height: 32px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--border); vertical-align: middle;
+    }
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center;
+      padding: 12px; z-index: 50; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #ffffff; border-radius: 18px; width: 100%; max-width: 500px;
+      max-height: 92vh; overflow-y: auto; padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .m-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .m-title { font-size: 1.05rem; font-weight: 800; }
+    .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f-grp { margin-bottom: 11px; }
+    .f-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .f-inp {
+      width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 0.92rem; font-weight: 600; color: var(--text);
+      background: #ffffff;
+    }
+    .f-inp:focus { outline: none; border-color: var(--blue); }
+    .calc-box {
+      background: var(--blue-lt); border: 1.5px solid #bfdbfe; border-radius: 12px;
+      padding: 12px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center;
+    }
+    .calc-formula { font-size: 0.76rem; color: #1e3a8a; font-weight: 600; }
+    .calc-total { font-size: 1.25rem; font-weight: 900; color: var(--blue); }
+    .toggle-grp { display: flex; gap: 8px; }
+    .tog-btn {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-weight: 800; font-size: 0.82rem; cursor: pointer; background: #f8fafc; color: var(--muted);
+    }
+    .tog-btn.active-paid { background: var(--green-lt); border-color: var(--green); color: var(--green); }
+    .tog-btn.active-unpaid { background: var(--red-lt); border-color: var(--red); color: var(--red); }
+    .photo-box {
+      border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 10px;
+      text-align: center; background: #f8fafc;
+    }
+    .photo-prev {
+      max-width: 100%; max-height: 170px; border-radius: 8px;
+      margin: 6px auto; display: block; border: 1px solid var(--border);
+    }
+    .bill-img-wrap {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px; text-align: center; margin-bottom: 12px;
+    }
+    .bill-img-wrap img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #ffffff; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; z-index: 99; display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .tbl-wrap { border: 1px solid #94a3b8; overflow: visible; }
+      table { min-width: 100%; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER CARD -->
+    <header class="card">
+      <div class="hdr-top">
+        <div class="logo-box" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="hdr-title">Home Sub-Meter Electricity Billing</h1>
+          <p class="hdr-sub">4-Rental Sub-Meter Tracker, Bill Generator &amp; Yearly Register</p>
+        </div>
+      </div>
+      <div class="pills no-print">
+        <button type="button" id="sync-pill" class="pill pill-warn" onclick="openSyncModal()">
+          <span class="dot"></span>
+          <span id="sync-text">Connecting...</span>
+        </button>
+        <div class="pill">
+          <span style="color:#64748b;font-size:0.72rem;">YEAR</span>
+          <select id="year-select" class="yr-sel" onchange="changeYear(this.value)">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+          </select>
+        </div>
+        <button type="button" class="pill" onclick="editPhone()" title="Tap to edit contact phone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.12.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0122 16.92z"/>
+          </svg>
+          <span id="phone-display">9764152022</span>
+        </button>
+        <button type="button" class="pill pill-blue" onclick="openSyncModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>
+          </svg>
+          <span>Sync &amp; Setup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- RENTALS OVERVIEW SECTION -->
+    <div class="sec-hdr no-print">
+      <span class="sec-title">RENTALS OVERVIEW (TAP A CARD TO LOG READING)</span>
+      <span class="sec-hint">Tap pencil to rename</span>
+    </div>
+    <section id="rentals-grid" class="grid-rentals no-print"></section>
+
+    <!-- YEARLY REGISTER CARD -->
+    <section class="card">
+      <div class="rep-hdr">
+        <div>
+          <h2 id="report-heading" class="rep-title">Year - 2026</h2>
+          <p class="rep-sub">Yearly electricity register for all 4 rentals (Jan - Dec). Tap any row to open.</p>
+        </div>
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-green" onclick="exportCSV()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="window.print()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Print Report</span>
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>MONTH</th>
+              <th>RENTAL</th>
+              <th>DATE</th>
+              <th>OPENING</th>
+              <th>CURRENT</th>
+              <th>TOTAL UNITS USED</th>
+              <th>RATE</th>
+              <th>TOTAL AMOUNT</th>
+              <th>STATUS</th>
+              <th>PHOTO</th>
+            </tr>
+          </thead>
+          <tbody id="register-body"></tbody>
+          <tfoot id="register-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MONTHLY READING & BILL ENTRY MODAL -->
+  <div id="entry-modal" class="modal-bg" onclick="if(event.target===this)closeModal('entry-modal')">
+    <div class="modal">
+      <div class="m-hdr">
+        <h3 class="m-title">Monthly Sub-Meter Reading</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('entry-modal')" aria-label="Close">X</button>
+      </div>
+      <div class="f-grid">
+        <div class="f-grp">
+          <label class="f-lbl" for="f-rental">Rental Unit</label>
+          <select id="f-rental" class="f-inp" onchange="loadEntryForm()"></select>
+        </div>
+        <div class="f-grp">
+          <label class="f-lbl" for="f-month">Billing Month</label>
+          <select id="f-month" class="f-inp" onchange="loadEntryForm()"></select>
+        </div>
+      </div>
+      <div class="f-grid">
+        <div class="f-grp">
+          <label class="f-lbl" for="f-date">Reading Date</label>
+          <input type="date" id="f-date" class="f-inp">
+        </div>
+        <div class="f-grp">
+          <label class="f-lbl" for="f-rate">Rate per Unit (Rs.)</label>
+          <input type="number" id="f-rate" class="f-inp" step="0.01" min="0" value="10" oninput="calcLive()">
+        </div>
+      </div>
+      <div class="f-grid">
+        <div class="f-grp">
+          <label class="f-lbl" for="f-open">Opening Reading</label>
+          <input type="number" id="f-open" class="f-inp" step="0.1" min="0" placeholder="0" oninput="calcLive()">
+        </div>
+        <div class="f-grp">
+          <label class="f-lbl" for="f-curr">Current Reading</label>
+          <input type="number" id="f-curr" class="f-inp" step="0.1" min="0" placeholder="0" oninput="calcLive()">
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <div>
+          <div style="font-size:0.72rem;font-weight:800;color:#1e40af;text-transform:uppercase;">Live Bill Calculation</div>
+          <div id="live-formula" class="calc-formula">(0 - 0) x Rs. 10 = 0 Units</div>
+        </div>
+        <div id="live-total" class="calc-total">Rs. 0.00</div>
+      </div>
+
+      <div class="f-grp">
+        <label class="f-lbl">Payment Status</label>
+        <div class="toggle-grp">
+          <button type="button" id="btn-unpaid" class="tog-btn active-unpaid" onclick="setStatus('Unpaid')">Unpaid</button>
+          <button type="button" id="btn-paid" class="tog-btn" onclick="setStatus('Paid')">Paid</button>
+        </div>
+      </div>
+
+      <div class="f-grp">
+        <label class="f-lbl" for="f-photo">Sub-Meter Photo (Auto-compressed for 3-Phone Sync)</label>
+        <div class="photo-box">
+          <input type="file" id="f-photo" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+          <div id="photo-empty">
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('f-photo').click()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Take / Upload Meter Photo</span>
+            </button>
+          </div>
+          <div id="photo-filled" style="display:none;">
+            <img id="photo-preview" class="photo-prev" alt="Sub-meter preview">
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:6px;">
+              <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:0.75rem;" onclick="document.getElementById('f-photo').click()">Replace</button>
+              <button type="button" class="btn btn-red" style="padding:5px 10px;font-size:0.75rem;" onclick="removePhoto()">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn btn-blue" style="flex:1;" onclick="saveReading(false)">Save Reading</button>
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="saveReading(true)">Preview &amp; Download Bill PNG</button>
+      </div>
+      <div style="margin-top:8px;text-align:right;">
+        <button type="button" class="btn btn-red" style="width:100%;" onclick="clearEntry()">Clear Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGH-RES BILL PNG PREVIEW & DOWNLOAD MODAL -->
+  <div id="bill-modal" class="modal-bg" onclick="if(event.target===this)closeModal('bill-modal')">
+    <div class="modal">
+      <div class="m-hdr">
+        <h3 class="m-title">Electricity Bill Preview (PNG)</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('bill-modal')" aria-label="Close">X</button>
+      </div>
+      <p style="font-size:0.76rem;color:#64748b;margin-bottom:8px;">Tap Download below or long-press the bill image to share directly on WhatsApp.</p>
+      <div class="bill-img-wrap">
+        <img id="bill-preview-img" alt="Generated Electricity Bill">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="downloadBillPNG()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          <span>Download PNG for WhatsApp</span>
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('bill-modal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC & SETUP MODAL -->
+  <div id="sync-modal" class="modal-bg" onclick="if(event.target===this)closeModal('sync-modal')">
+    <div class="modal">
+      <div class="m-hdr">
+        <h3 class="m-title">3-Phone Cloud Sync &amp; App Setup</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('sync-modal')" aria-label="Close">X</button>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl" for="f-fb-url">Firebase Realtime Database URL</label>
+        <input type="url" id="f-fb-url" class="f-inp" value="https://home-meter-bill-default-rtdb.firebaseio.com">
+      </div>
+      <p style="font-size:0.76rem;color:#475569;margin-bottom:12px;">
+        Auto-syncs every 4 seconds across all 3 phones. Install via Chrome Menu (3 dots) -&gt; <b>Install and create shortcut</b> -&gt; <b>Install</b>.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-blue" style="flex:1;" onclick="connectAndSync()">Connect &amp; Sync Now</button>
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="forcePushData()">Force Push Local Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENAME RENTAL MODAL -->
+  <div id="rename-modal" class="modal-bg" onclick="if(event.target===this)closeModal('rename-modal')">
+    <div class="modal" style="max-width:380px;">
+      <div class="m-hdr">
+        <h3 class="m-title">Rename Rental Unit</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('rename-modal')" aria-label="Close">X</button>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl" for="f-rename">Rental / Tenant Name</label>
+        <input type="text" id="f-rename" class="f-inp" maxlength="28">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-blue" style="flex:1;" onclick="saveRename()">Save Name</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('rename-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE EDIT MODAL -->
+  <div id="phone-modal" class="modal-bg" onclick="if(event.target===this)closeModal('phone-modal')">
+    <div class="modal" style="max-width:380px;">
+      <div class="m-hdr">
+        <h3 class="m-title">Owner Contact Phone</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('phone-modal')" aria-label="Close">X</button>
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl" for="f-phone">Phone Number (Printed on Bills)</label>
+        <input type="tel" id="f-phone" class="f-inp" maxlength="16">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-blue" style="flex:1;" onclick="savePhone()">Save Phone</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('phone-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="bill-canvas" width="800" height="1150" style="display:none;"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var DEFAULT_DB = "https://home-meter-bill-default-rtdb.firebaseio.com";
+    var STORE_KEY = "submeter_billing_v1";
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    var state = {
+      year: "2026",
+      phone: "9764152022",
+      dbUrl: DEFAULT_DB,
+      rentals: ["Rental 1", "Rental 2", "Rental 3", "Rental 4"],
+      records: {},
+      updatedAt: 0
+    };
+
+    var currentStatus = "Unpaid";
+    var currentPhoto = "";
+    var renameIdx = 0;
+    var lastBillDataUrl = "";
+    var lastBillFilename = "Electricity_Bill.png";
+    var isSyncing = false;
+
+    function initManifest() {
+      try {
+        var iconUrl = document.getElementById("fav-icon").href;
+        var manifest = {
+          name: "Sub-Meter Billing",
+          short_name: "Meter Bill",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#1e40af",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    function loadLocal() {
+      try {
+        var raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.year = parsed.year || "2026";
+            state.phone = parsed.phone || "9764152022";
+            state.dbUrl = (parsed.dbUrl || DEFAULT_DB).replace(/\/+$/, "");
+            if (Array.isArray(parsed.rentals) && parsed.rentals.length === 4) {
+              state.rentals = parsed.rentals;
+            }
+            state.records = parsed.records || {};
+            state.updatedAt = parsed.updatedAt || 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Storage full - try removing older photos");
+      }
+    }
+
+    function recKey(yr, rIdx, mIdx) {
+      return yr + "_" + rIdx + "_" + mIdx;
+    }
+
+    function setSyncPill(mode, label) {
+      var pill = document.getElementById("sync-pill");
+      var txt = document.getElementById("sync-text");
+      pill.className = "pill " + (mode === "live" ? "pill-live" : "pill-warn");
+      txt.textContent = label;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(function() { t.style.display = "none"; }, 2600);
+    }
+
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      document.getElementById("year-select").value = state.year;
+      document.getElementById("phone-display").textContent = state.phone;
+      document.getElementById("report-heading").textContent = "Year - " + state.year;
+      renderRentalCards();
+      renderRegisterTable();
+    }
+
+    function renderRentalCards() {
+      var grid = document.getElementById("rentals-grid");
+      var html = "";
+      for (var r = 0; r < 4; r++) {
+        var latest = null;
+        var latestM = -1;
+        for (var m = 11; m >= 0; m--) {
+          var rec = state.records[recKey(state.year, r, m)];
+          if (rec) { latest = rec; latestM = m; break; }
+        }
+        var unitsTxt = latest ? latest.units.toFixed(1) + " u" : "-";
+        var rateTxt = latest ? "Rs. " + latest.rate : "-";
+        var amtTxt = latest ? "Rs. " + latest.total.toFixed(2) : "Rs. 0";
+        var monthTxt = latest ? MONTHS[latestM] + " " + state.year + " (" + latest.date + ")" : "No reading logged in " + state.year;
+        var badgeCls = latest ? (latest.status === "Paid" ? "b-paid" : "b-unpaid") : "b-none";
+        var badgeTxt = latest ? latest.status : "Pending";
+
+        html += '<div class="r-card" onclick="openEntryModal(' + r + ',' + (latestM >= 0 ? latestM : new Date().getMonth()) + ')">' +
+          '<div class="r-top">' +
+            '<div class="r-name-wrap">' +
+              '<span class="r-num">' + (r + 1) + '</span>' +
+              '<span class="r-name">' + esc(state.rentals[r]) + '</span>' +
+            '</div>' +
+            '<button type="button" class="icon-btn" title="Rename rental" onclick="event.stopPropagation();openRenameModal(' + r + ')">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="r-stats">' +
+            '<div><div class="st-lbl">Units</div><div class="st-val">' + unitsTxt + '</div></div>' +
+            '<div><div class="st-lbl">Rate</div><div class="st-val">' + rateTxt + '</div></div>' +
+            '<div><div class="st-lbl">Total Bill</div><div class="st-val st-amt">' + amtTxt + '</div></div>' +
+          '</div>' +
+          '<div class="r-foot">' +
+            '<span>' + esc(monthTxt) + '</span>' +
+            '<span class="badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+          '</div>' +
+        '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderRegisterTable() {
+      var tbody = document.getElementById("register-body");
+      var tfoot = document.getElementById("register-foot");
+      var rows = "";
+      var sumUnits = 0;
+      var sumTotal = 0;
+      var countLogged = 0;
+
+      for (var m = 0; m < 12; m++) {
+        for (var r = 0; r < 4; r++) {
+          var rec = state.records[recKey(state.year, r, m)];
+          if (rec) {
+            sumUnits += Number(rec.units) || 0;
+            sumTotal += Number(rec.total) || 0;
+            countLogged++;
+            var bCls = rec.status === "Paid" ? "b-paid" : "b-unpaid";
+            var photoCell = rec.photo ? '<img src="' + rec.photo + '" class="thumb-mini" alt="Meter">' : '<span style="color:#94a3b8;">-</span>';
+            rows += '<tr onclick="openEntryModal(' + r + ',' + m + ')">' +
+              '<td><b>' + MONTHS[m] + '</b></td>' +
+              '<td>' + esc(state.rentals[r]) + '</td>' +
+              '<td>' + esc(rec.date) + '</td>' +
+              '<td>' + rec.open + '</td>' +
+              '<td>' + rec.curr + '</td>' +
+              '<td><b>' + Number(rec.units).toFixed(1) + '</b></td>' +
+              '<td>Rs. ' + rec.rate + '</td>' +
+              '<td style="color:#059669;font-weight:800;">Rs. ' + Number(rec.total).toFixed(2) + '</td>' +
+              '<td><span class="badge ' + bCls + '">' + esc(rec.status) + '</span></td>' +
+              '<td>' + photoCell + '</td>' +
+            '</tr>';
+          } else {
+            rows += '<tr onclick="openEntryModal(' + r + ',' + m + ')" style="color:#94a3b8;">' +
+              '<td>' + MONTHS[m] + '</td>' +
+              '<td>' + esc(state.rentals[r]) + '</td>' +
+              '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>' +
+            '</tr>';
+          }
+        }
+      }
+      tbody.innerHTML = rows;
+      tfoot.innerHTML = '<tr>' +
+        '<td colspan="5">YEARLY SUMMARY (' + countLogged + ' Bills Logged in ' + state.year + ')</td>' +
+        '<td>' + sumUnits.toFixed(1) + ' Units</td>' +
+        '<td>-</td>' +
+        '<td style="color:#059669;">Rs. ' + sumTotal.toFixed(2) + '</td>' +
+        '<td colspan="2"></td>' +
+      '</tr>';
+    }
+
+    function changeYear(yr) {
+      state.year = yr;
+      saveLocal();
+      renderAll();
+    }
+
+    function populateModalDropdowns() {
+      var rSel = document.getElementById("f-rental");
+      var mSel = document.getElementById("f-month");
+      rSel.innerHTML = state.rentals.map(function(name, i) {
+        return '<option value="' + i + '">' + esc(name) + '</option>';
+      }).join("");
+      mSel.innerHTML = FULL_MONTHS.map(function(name, i) {
+        return '<option value="' + i + '">' + name + ' ' + state.year + '</option>';
+      }).join("");
+    }
+
+    function openEntryModal(rIdx, mIdx) {
+      populateModalDropdowns();
+      document.getElementById("f-rental").value = String(rIdx);
+      document.getElementById("f-month").value = String(mIdx);
+      loadEntryForm();
+      document.getElementById("entry-modal").classList.add("open");
+    }
+
+    function loadEntryForm() {
+      var rIdx = parseInt(document.getElementById("f-rental").value, 10);
+      var mIdx = parseInt(document.getElementById("f-month").value, 10);
+      var rec = state.records[recKey(state.year, rIdx, mIdx)];
+      var today = new Date().toISOString().slice(0, 10);
+
+      if (rec) {
+        document.getElementById("f-date").value = rec.date || today;
+        document.getElementById("f-rate").value = rec.rate != null ? rec.rate : 10;
+        document.getElementById("f-open").value = rec.open != null ? rec.open : "";
+        document.getElementById("f-curr").value = rec.curr != null ? rec.curr : "";
+        setStatus(rec.status || "Unpaid");
+        setPhotoUI(rec.photo || "");
+      } else {
+        document.getElementById("f-date").value = today;
+        document.getElementById("f-rate").value = 10;
+        // Auto-suggest prior month closing reading
+        var prevOpen = "";
+        if (mIdx > 0) {
+          var prevRec = state.records[recKey(state.year, rIdx, mIdx - 1)];
+          if (prevRec && prevRec.curr != null) prevOpen = prevRec.curr;
+        } else {
+          var decPrevYr = state.records[recKey(String(parseInt(state.year, 10) - 1), rIdx, 11)];
+          if (decPrevYr && decPrevYr.curr != null) prevOpen = decPrevYr.curr;
+        }
+        document.getElementById("f-open").value = prevOpen;
+        document.getElementById("f-curr").value = "";
+        setStatus("Unpaid");
+        setPhotoUI("");
+      }
+      calcLive();
+    }
+
+    function calcLive() {
+      var openVal = parseFloat(document.getElementById("f-open").value) || 0;
+      var currVal = parseFloat(document.getElementById("f-curr").value) || 0;
+      var rateVal = parseFloat(document.getElementById("f-rate").value) || 0;
+      var units = Math.max(0, currVal - openVal);
+      var total = units * rateVal;
+      document.getElementById("live-formula").textContent =
+        "(" + currVal + " - " + openVal + ") x Rs. " + rateVal + " = " + units.toFixed(1) + " Units";
+      document.getElementById("live-total").textContent = "Rs. " + total.toFixed(2);
+      return { open: openVal, curr: currVal, rate: rateVal, units: units, total: total };
+    }
+
+    function setStatus(st) {
+      currentStatus = st;
+      document.getElementById("btn-paid").className = "tog-btn" + (st === "Paid" ? " active-paid" : "");
+      document.getElementById("btn-unpaid").className = "tog-btn" + (st === "Unpaid" ? " active-unpaid" : "");
+    }
+
+    function setPhotoUI(dataUrl) {
+      currentPhoto = dataUrl || "";
+      if (currentPhoto) {
+        document.getElementById("photo-preview").src = currentPhoto;
+        document.getElementById("photo-empty").style.display = "none";
+        document.getElementById("photo-filled").style.display = "block";
+      } else {
+        document.getElementById("photo-preview").src = "";
+        document.getElementById("photo-empty").style.display = "block";
+        document.getElementById("photo-filled").style.display = "none";
+      }
+    }
+
+    function removePhoto() {
+      document.getElementById("f-photo").value = "";
+      setPhotoUI("");
+    }
+
+    function handlePhoto(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var maxDim = 480;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          var c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          var compressed = c.toDataURL("image/jpeg", 0.55);
+          setPhotoUI(compressed);
+          showToast("Photo compressed & attached");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveReading(openBillAfter) {
+      var rIdx = parseInt(document.getElementById("f-rental").value, 10);
+      var mIdx = parseInt(document.getElementById("f-month").value, 10);
+      var dateStr = document.getElementById("f-date").value || new Date().toISOString().slice(0, 10);
+      var openRaw = document.getElementById("f-open").value;
+      var currRaw = document.getElementById("f-curr").value;
+
+      if (openRaw === "" || currRaw === "") {
+        showToast("Please enter Opening and Current readings");
+        return;
+      }
+      var calc = calcLive();
+      if (calc.curr < calc.open) {
+        showToast("Current reading cannot be less than Opening reading");
+        return;
+      }
+
+      var entry = {
+        date: dateStr,
+        open: calc.open,
+        curr: calc.curr,
+        rate: calc.rate,
+        units: Number(calc.units.toFixed(2)),
+        total: Number(calc.total.toFixed(2)),
+        status: currentStatus,
+        photo: currentPhoto
+      };
+
+      state.records[recKey(state.year, rIdx, mIdx)] = entry;
+      state.updatedAt = Date.now();
+      saveLocal();
+      renderAll();
+      pushToCloud();
+      closeModal("entry-modal");
+      showToast("Reading saved & synced");
+
+      if (openBillAfter) {
+        generateBillPNG(rIdx, mIdx, entry);
+      }
+    }
+
+    function clearEntry() {
+      var rIdx = parseInt(document.getElementById("f-rental").value, 10);
+      var mIdx = parseInt(document.getElementById("f-month").value, 10);
+      var k = recKey(state.year, rIdx, mIdx);
+      if (state.records[k]) {
+        delete state.records[k];
+        state.updatedAt = Date.now();
+        saveLocal();
+        renderAll();
+        pushToCloud();
+        showToast("Entry cleared");
+      }
+      closeModal("entry-modal");
+    }
+
+    function generateBillPNG(rIdx, mIdx, entry) {
+      var canvas = document.getElementById("bill-canvas");
+      var ctx = canvas.getContext("2d");
+      var W = 800, H = 1150;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Border
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Top Header Banner
+      ctx.fillStyle = "#1e40af";
+      ctx.fillRect(24, 24, W - 48, 130);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("HOME SUB-METER ELECTRICITY BILL", W / 2, 82);
+
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = "600 20px sans-serif";
+      ctx.fillText("Owner Contact: " + state.phone, W / 2, 122);
+
+      // Status Pill
+      var isPaid = entry.status === "Paid";
+      ctx.fillStyle = isPaid ? "#dcfce7" : "#fee2e2";
+      ctx.fillRect(W - 220, 178, 165, 44);
+      ctx.fillStyle = isPaid ? "#15803d" : "#b91c1c";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(entry.status.toUpperCase(), W - 137, 207);
+
+      // Rental & Month Title
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText(state.rentals[rIdx], 55, 212);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 21px sans-serif";
+      ctx.fillText("Billing Period: " + FULL_MONTHS[mIdx] + " " + state.year + "   |   Date: " + entry.date, 55, 252);
+
+      // Divider
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(55, 276);
+      ctx.lineTo(W - 55, 276);
+      ctx.stroke();
+
+      // Reading Details Rows
+      var rows = [
+        ["Opening Meter Reading", entry.open + " kWh"],
+        ["Current Meter Reading", entry.curr + " kWh"],
+        ["Total Units Consumed", entry.units.toFixed(1) + " Units"],
+        ["Electricity Rate per Unit", "Rs. " + entry.rate + " / Unit"]
+      ];
+      var y = 330;
+      for (var i = 0; i < rows.length; i++) {
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 22px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(rows[i][0], 55, y);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(rows[i][1], W - 55, y);
+
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.beginPath();
+        ctx.moveTo(55, y + 18);
+        ctx.lineTo(W - 55, y + 18);
+        ctx.stroke();
+        y += 58;
+      }
+
+      // Total Amount Highlight Box
+      ctx.fillStyle = "#eff6ff";
+      ctx.fillRect(55, 565, W - 110, 96);
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(55, 565, W - 110, 96);
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("TOTAL AMOUNT PAYABLE", 80, 622);
+
+      ctx.fillStyle = "#1e40af";
+      ctx.font = "bold 36px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Rs. " + entry.total.toFixed(2), W - 80, 625);
+
+      function finishBillRender() {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Formula: (" + entry.curr + " - " + entry.open + ") x Rs. " + entry.rate + " = Rs. " + entry.total.toFixed(2), W / 2, H - 72);
+        ctx.fillText("Thank you! For queries call " + state.phone, W / 2, H - 44);
+
+        lastBillDataUrl = canvas.toDataURL("image/png");
+        lastBillFilename = state.rentals[rIdx].replace(/[^a-zA-Z0-9]/g, "_") + "_" + MONTHS[mIdx] + "_" + state.year + "_Bill.png";
+        document.getElementById("bill-preview-img").src = lastBillDataUrl;
+        document.getElementById("bill-modal").classList.add("open");
+      }
+
+      if (entry.photo) {
+        var img = new Image();
+        img.onload = function() {
+          ctx.fillStyle = "#334155";
+          ctx.font = "bold 18px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("SUB-METER PHOTO PROOF", W / 2, 700);
+
+          var boxW = 460, boxH = 330;
+          var scale = Math.min(boxW / img.width, boxH / img.height);
+          var dw = img.width * scale;
+          var dh = img.height * scale;
+          var dx = (W - dw) / 2;
+          var dy = 716 + (boxH - dh) / 2;
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(dx, dy, dw, dh);
+          finishBillRender();
+        };
+        img.onerror = finishBillRender;
+        img.src = entry.photo;
+      } else {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("No sub-meter photo attached for this reading.", W / 2, 860);
+        finishBillRender();
+      }
+    }
+
+    function downloadBillPNG() {
+      if (!lastBillDataUrl) return;
+      var a = document.createElement("a");
+      a.href = lastBillDataUrl;
+      a.download = lastBillFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Bill PNG downloaded");
+    }
+
+    function openRenameModal(idx) {
+      renameIdx = idx;
+      document.getElementById("f-rename").value = state.rentals[idx];
+      document.getElementById("rename-modal").classList.add("open");
+    }
+
+    function saveRename() {
+      var val = document.getElementById("f-rename").value.trim();
+      if (!val) { showToast("Enter a rental name"); return; }
+      state.rentals[renameIdx] = val;
+      state.updatedAt = Date.now();
+      saveLocal();
+      renderAll();
+      pushToCloud();
+      closeModal("rename-modal");
+      showToast("Rental renamed");
+    }
+
+    function editPhone() {
+      document.getElementById("f-phone").value = state.phone;
+      document.getElementById("phone-modal").classList.add("open");
+    }
+
+    function savePhone() {
+      var val = document.getElementById("f-phone").value.trim();
+      if (!val) { showToast("Enter a phone number"); return; }
+      state.phone = val;
+      state.updatedAt = Date.now();
+      saveLocal();
+      renderAll();
+      pushToCloud();
+      closeModal("phone-modal");
+      showToast("Contact phone updated");
+    }
+
+    function openSyncModal() {
+      document.getElementById("f-fb-url").value = state.dbUrl;
+      document.getElementById("sync-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function exportCSV() {
+      var lines = ["Year,Month,Rental,Date,Opening,Current,Total_Units_Used,Rate_Rs,Total_Amount_Rs,Status"];
+      for (var m = 0; m < 12; m++) {
+        for (var r = 0; r < 4; r++) {
+          var rec = state.records[recKey(state.year, r, m)];
+          var rName = '"' + state.rentals[r].replace(/"/g, '""') + '"';
+          if (rec) {
+            lines.push([state.year, FULL_MONTHS[m], rName, rec.date, rec.open, rec.curr, rec.units, rec.rate, rec.total, rec.status].join(","));
+          } else {
+            lines.push([state.year, FULL_MONTHS[m], rName, "", "", "", "", "", "", "Pending"].join(","));
+          }
+        }
+      }
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "SubMeter_Report_" + state.year + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV Report downloaded");
+    }
+
+    // Zero-Dependency Firebase Realtime Database Sync
+    function endpointUrl() {
+      return state.dbUrl.replace(/\/+$/, "") + "/submeter_app_data.json";
+    }
+
+    function pullFromCloud(isManual) {
+      if (isSyncing) return;
+      isSyncing = true;
+      fetch(endpointUrl(), { method: "GET", cache: "no-store" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(remote) {
+          isSyncing = false;
+          setSyncPill("live", "Live Synced");
+          if (remote && typeof remote === "object") {
+            var remoteTs = remote.updatedAt || 0;
+            if (remoteTs > state.updatedAt) {
+              if (remote.phone) state.phone = remote.phone;
+              if (Array.isArray(remote.rentals) && remote.rentals.length === 4) state.rentals = remote.rentals;
+              if (remote.records && typeof remote.records === "object") state.records = remote.records;
+              state.updatedAt = remoteTs;
+              saveLocal();
+              renderAll();
+              if (isManual) showToast("Synced latest data from cloud");
+            } else if (state.updatedAt > remoteTs) {
+              pushToCloud();
+            } else if (isManual) {
+              showToast("Already up to date");
+            }
+          } else if (state.updatedAt > 0) {
+            pushToCloud();
+          }
+        })
+        .catch(function() {
+          isSyncing = false;
+          setSyncPill("warn", "Local Only");
+          if (isManual) showToast("Offline or check Firebase URL");
+        });
+    }
+
+    function pushToCloud(isManual) {
+      var payload = {
+        phone: state.phone,
+        rentals: state.rentals,
+        records: state.records,
+        updatedAt: state.updatedAt || Date.now()
+      };
+      fetch(endpointUrl(), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setSyncPill("live", "Live Synced");
+          if (isManual) showToast("Local data pushed to all 3 phones");
+        })
+        .catch(function() {
+          setSyncPill("warn", "Local Only");
+          if (isManual) showToast("Push failed - check internet");
+        });
+    }
+
+    function connectAndSync() {
+      var inp = document.getElementById("f-fb-url").value.trim().replace(/\/+$/, "");
+      if (!inp) { showToast("Enter a valid Firebase URL"); return; }
+      state.dbUrl = inp;
+      saveLocal();
+      closeModal("sync-modal");
+      setSyncPill("warn", "Connecting...");
+      pullFromCloud(true);
+    }
+
+    function forcePushData() {
+      var inp = document.getElementById("f-fb-url").value.trim().replace(/\/+$/, "");
+      if (inp) state.dbUrl = inp;
+      state.updatedAt = Date.now();
+      saveLocal();
+      closeModal("sync-modal");
+      pushToCloud(true);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      initManifest();
+      loadLocal();
+      renderAll();
+      pullFromCloud(false);
+      setInterval(function() {
+        if (!document.hidden) pullFromCloud(false);
+      }, 4000);
+    });
+  </script>
+</body>
+</html>
+```
